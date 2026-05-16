@@ -1,0 +1,28 @@
+Phần 1 - Phân tích logic: Tại sao các ứng dụng client không thể
+phân tích cú pháp dữ liệu nhận được từ Web Service 'getHotProducts'
+của bạn, mặc dù bạn đã thêm các sản phẩm vào danh sách?
+Hãy giải thích rõ ràng nguyên nhân gốc rễ của vấn đề.
+------------------------------------
+Các sản phẩm đã được thêm vào danh sách products đúng cách.
+products.add(new Product(...));
+Nhưng phương thức lại trả về:
+return products.toString();
+toString() chỉ chuyển dữ liệu thành chuỗi text thông thường, không phải JSON.
+Ví dụ dữ liệu trả về có thể là:
+[Product@1a2b3c, Product@4d5e6f]
+Trong khi các ứng dụng client cần dữ liệu JSON để phân tích cú pháp (parse).
+Ví dụ JSON đúng:
+[
+  {
+    "id": "HP001",
+    "name": "Áo thun",
+    "price": 199000
+  }
+]
+Vì dữ liệu trả về không đúng định dạng JSON nên client không đọc và xử lý được dữ liệu sản phẩm.
+Nguyên nhân gốc rễ là:
+Dùng products.toString() để trả dữ liệu
+thay vì trả trực tiếp List<Product>.
+Nếu trả về:
+return products;
+thì Spring Boot sẽ tự động chuyển object Java thành JSON hợp lệ cho client.
